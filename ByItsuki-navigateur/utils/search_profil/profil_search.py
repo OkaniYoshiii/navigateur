@@ -14,9 +14,19 @@ os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (
 
 def create_profile(parent=None, name="ByItsukiProfile"):
     if getattr(sys, "frozen", False):
-        base = Path(os.getenv("LOCALAPPDATA")) / "ByItsuki-Navigateur" / "configuration" / "data_navigation"
+        base = (
+            Path(os.getenv("LOCALAPPDATA"))
+            / "ByItsuki-navigateur"
+            / "configuration"
+            / "data_navigation"
+        )
     else:
-        base = Path(__file__).resolve().parents[3]  / "ByItsuki-Navigateur" / "configuration" / "data_navigation"
+        base = (
+            Path(__file__).resolve().parents[3]
+            / "ByItsuki-navigateur"
+            / "configuration"
+            / "data_navigation"
+        )
 
     base.mkdir(parents=True, exist_ok=True)
 
@@ -25,21 +35,28 @@ def create_profile(parent=None, name="ByItsukiProfile"):
     profile.setHttpCacheType(QWebEngineProfile.HttpCacheType.DiskHttpCache)
     profile.setCachePath(str(base / "cache"))
     profile.setPersistentStoragePath(str(base / "storage"))
-    profile.setPersistentCookiesPolicy(QWebEngineProfile.PersistentCookiesPolicy.ForcePersistentCookies)
+    profile.setPersistentCookiesPolicy(
+        QWebEngineProfile.PersistentCookiesPolicy.ForcePersistentCookies
+    )
 
     # Paramètres WebEngine
     settings = profile.settings()
     settings.setAttribute(QWebEngineSettings.WebAttribute.JavascriptEnabled, True)
     settings.setAttribute(QWebEngineSettings.WebAttribute.LocalStorageEnabled, True)
-    settings.setAttribute(QWebEngineSettings.WebAttribute.FullScreenSupportEnabled, True)
+    settings.setAttribute(
+        QWebEngineSettings.WebAttribute.FullScreenSupportEnabled, True
+    )
     settings.setAttribute(QWebEngineSettings.WebAttribute.ScrollAnimatorEnabled, True)
     settings.setAttribute(QWebEngineSettings.WebAttribute.PluginsEnabled, True)
     settings.setAttribute(QWebEngineSettings.WebAttribute.AutoLoadImages, True)
-    settings.setAttribute(QWebEngineSettings.WebAttribute.PlaybackRequiresUserGesture, False)
-    settings.setAttribute(QWebEngineSettings.WebAttribute.AllowRunningInsecureContent, True)
+    settings.setAttribute(
+        QWebEngineSettings.WebAttribute.PlaybackRequiresUserGesture, False
+    )
+    settings.setAttribute(
+        QWebEngineSettings.WebAttribute.AllowRunningInsecureContent, True
+    )
     settings.setAttribute(QWebEngineSettings.JavascriptCanOpenWindows, True)
     settings.setAttribute(QWebEngineSettings.LocalContentCanAccessRemoteUrls, True)
-
 
     # Headers & user-agent
     profile.setHttpAcceptLanguage("fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7")
@@ -49,6 +66,5 @@ def create_profile(parent=None, name="ByItsukiProfile"):
         "Chrome/129.0.0.0 Safari/537.36 "
         "ByItsuki-Navigateur/1.0"
     )
-
 
     return profile
