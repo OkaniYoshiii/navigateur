@@ -29,8 +29,9 @@ from utils import (
     create_tab,
     create_select,
     root_icon,
-    create_profile,
 )
+
+from core import create_profile
 
 
 class Principal(BasePage):
