@@ -1,14 +1,15 @@
 import os
 import sys
 import json
-from pathlib import Path
 
-project_root = Path(__file__).resolve().parent.parent.parent.parent
-if str(project_root) not in sys.path:
-    sys.path.append(str(project_root))
-
-
-from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QApplication, QSizePolicy, QTabWidget, QComboBox
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QVBoxLayout,
+    QApplication,
+    QSizePolicy,
+    QTabWidget,
+    QComboBox,
+)
 from PySide6.QtGui import QIcon
 from PySide6.QtCore import Qt, QSize, QUrl
 from PySide6.QtWebEngineWidgets import QWebEngineView
@@ -31,27 +32,32 @@ from utils import (
     create_profile,
 )
 
+
 class Principal(BasePage):
     def __init__(self):
         super().__init__()
         # --- Profil pour les pages Web ---
         self.profile = create_profile(self)
 
-
         self.init_interface()
 
     def init_interface(self):
-
         # --- Barre d'adresse ---
         address_layout = QHBoxLayout()
 
-        self.button_back = create_button("←", self.back, 40, 40, 40, 40, "Retourner à la page précédente")
+        self.button_back = create_button(
+            "←", self.back, 40, 40, 40, 40, "Retourner à la page précédente"
+        )
         address_layout.addWidget(self.button_back)
 
-        self.button_forward = create_button("→", self.forward, 40, 40, 40, 40, "Aller à la page suivante")
+        self.button_forward = create_button(
+            "→", self.forward, 40, 40, 40, 40, "Aller à la page suivante"
+        )
         address_layout.addWidget(self.button_forward)
 
-        self.reload_button = create_button("⟳", self.reload, 40, 40, 40, 40, "Recharger la page")
+        self.reload_button = create_button(
+            "⟳", self.reload, 40, 40, 40, 40, "Recharger la page"
+        )
         self.reload_button.clicked.connect(self.reload)
         address_layout.addWidget(self.reload_button)
 
@@ -59,23 +65,43 @@ class Principal(BasePage):
         self.start.clicked.connect(self.go_home)
         address_layout.addWidget(self.start)
 
-        self.choice_moteur = create_select(["Google", "Bing", "DuckDuckGo", "Qwant"], 0, 100, 40, "Choisir le moteur de recherche")
+        self.choice_moteur = create_select(
+            ["Google", "Bing", "DuckDuckGo", "Qwant"],
+            0,
+            100,
+            40,
+            "Choisir le moteur de recherche",
+        )
         address_layout.addWidget(self.choice_moteur)
 
-        self.url_search = create_input("Barre de recherche...", self.search, 500, None, 40, 40, "Entrer votre recherche ou URL ici")
+        self.url_search = create_input(
+            "Barre de recherche...",
+            self.search,
+            500,
+            None,
+            40,
+            40,
+            "Entrer votre recherche ou URL ici",
+        )
 
         address_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
         address_layout.addWidget(self.url_search)
 
-        self.search_button = create_button("🔍", self.search, 40, 40, 40, 40, "Lancer la recherche")
+        self.search_button = create_button(
+            "🔍", self.search, 40, 40, 40, 40, "Lancer la recherche"
+        )
         # Connecter la barre d'adresse à la recherche via le bouton Entrée = returnPressed.connect
         self.url_search.returnPressed.connect(self.search)
         address_layout.addWidget(self.search_button)
 
-        self.open_button = create_button("+", self.new_tab, 40, 40, 40, 40, "Nouvel onglet")
+        self.open_button = create_button(
+            "+", self.new_tab, 40, 40, 40, 40, "Nouvel onglet"
+        )
         address_layout.addWidget(self.open_button)
 
-        self.parameter_menu_button = create_button("", self.menu_parametre, 40, 40, 40, 40, "Paramètres")
+        self.parameter_menu_button = create_button(
+            "", self.menu_parametre, 40, 40, 40, 40, "Paramètres"
+        )
         icon_file = root_icon("menu_icon.png")
         self.parameter_menu_button.setIcon(QIcon(str(icon_file)))
         # la ligne en dessous est a commenter quand on compile en .exe
@@ -92,26 +118,30 @@ class Principal(BasePage):
         self.tab.tabCloseRequested.connect(self.close_tab)
         self.content_layout.addWidget(self.tab)
 
-
         # --- Onglet de base (Accueil) ---
         self.home_tab = create_tab(self, profile=self.profile)
         self.tab.addTab(self.home_tab, "Accueil")
         self.tab.setCurrentWidget(self.home_tab)
-        self.home_tab.web_view.titleChanged.connect(lambda title: self.tab.setTabText(0, title[:30] if self.url_search.text().strip() != "" else "Accueil"))
+        self.home_tab.web_view.titleChanged.connect(
+            lambda title: self.tab.setTabText(
+                0, title[:30] if self.url_search.text().strip() != "" else "Accueil"
+            )
+        )
 
         # Charger la page d'accueil par défaut
         self.go_home()
 
-
     def back(self):
         tab = self.tab.currentWidget()
         if not tab or not hasattr(tab, "history_root"):
-                return
+            return
         history_file = tab.history_root / "history.json"
         if not history_file.exists():
             self.go_home()
             return
-        print(f"Position actuelle avant retour: {tab.current_pos}, ne sert que d'information")
+        print(
+            f"Position actuelle avant retour: {tab.current_pos}, ne sert que d'information"
+        )
         go_back(tab, history_file, self.url_search, tab.current_pos)
 
     def forward(self):
@@ -139,13 +169,6 @@ class Principal(BasePage):
         tab.web_view.load(QUrl(entry["url"]))
         self.url_search.setText(entry["url"])
 
-
-    
-
-
-
-
-
     def reload(self):
         use_tab = self.tab.currentWidget()
         if use_tab and hasattr(use_tab, "web_view"):
@@ -164,7 +187,12 @@ class Principal(BasePage):
         self.tab.setCurrentWidget(self.news_tab)
         self.go_home()
         # Met à jour le titre de l’onglet lors du changement de page
-        self.news_tab.web_view.titleChanged.connect(lambda title, i=index: self.tab.setTabText(i, title[:30] if self.url_search.text().strip() != "" else "Nouvel onglet"))
+        self.news_tab.web_view.titleChanged.connect(
+            lambda title, i=index: self.tab.setTabText(
+                i,
+                title[:30] if self.url_search.text().strip() != "" else "Nouvel onglet",
+            )
+        )
 
     # met à jour la barre d'adresse lors du changement d'onglet
     def change_tab(self, index):
@@ -214,9 +242,3 @@ class Principal(BasePage):
         while self.tab.count() > 0:
             self.close_tab(0)
         event.accept()
-
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
-    main_window = Principal()
-    main_window.show()
-    sys.exit(app.exec())

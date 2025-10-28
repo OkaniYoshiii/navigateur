@@ -4,4 +4,4 @@ install-dependencies:
 
 .PHONY: start
 start:
-	python3 ByItsuki-navigateur/interface/page/principal/principal.py
+	python3 ByItsuki-navigateur/main.py
